@@ -8,6 +8,17 @@ A challenge repo copies the template at a point in time and doesn't track it
 afterwards. This log is so you can see what changed if you copy it again for a
 later challenge.
 
+## [Unreleased]
+
+### Fixed
+
+- **Per-endpoint leaderboards with spaces in the endpoint name.** Score files
+  written by awswrangler 3.18 read back with spaces in the field names replaced
+  by underscores, so narrowing a wide averaged-results row to an endpoint such
+  as `Log HLM CLint` matched no columns and the leaderboard failed with
+  `KeyError` on its primary metric. Narrowing now accepts either spelling, so
+  score files already written that way keep working (#50).
+
 ## [0.2.0] - 2026-11-18
 
 A large release for **new challenges only**: the S3 layout, identifiers files,

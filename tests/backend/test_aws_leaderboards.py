@@ -63,6 +63,36 @@ def test_narrow_averaged_results_to_endpoint():
     assert narrowed_macro["RAE_mean"].iloc[0] == 0.2
 
 
+def test_narrow_averaged_results_to_endpoint_with_spaced_name():
+    """An endpoint whose name contains a space narrows from its spaced columns."""
+    wide = pd.DataFrame(
+        {
+            "Log HLM CLint_RAE_mean": [0.1],
+            "MA_RAE_mean": [0.2],
+        }
+    )
+    narrowed = _narrow_averaged_results_to_endpoint(wide, "Log HLM CLint")
+    assert set(narrowed.columns) == {"RAE_mean"}
+    assert narrowed["RAE_mean"].iloc[0] == 0.1
+
+
+def test_narrow_averaged_results_to_endpoint_accepts_sanitised_spaces():
+    """Regression test for #50: awswrangler 3.18 writes "Log HLM CLint_RAE_mean" as
+    "Log_HLM_CLint_RAE_mean", which matched no columns and left the primary metric
+    missing downstream."""
+    wide = pd.DataFrame(
+        {
+            "Log_HLM_CLint_RAE_mean": [0.1],
+            "Log_HLM_CLint_RAE_std": [0.01],
+            "MA_RAE_mean": [0.2],
+            "MA_RAE_std": [0.02],
+        }
+    )
+    narrowed = _narrow_averaged_results_to_endpoint(wide, "Log HLM CLint")
+    assert set(narrowed.columns) == {"RAE_mean", "RAE_std"}
+    assert narrowed["RAE_mean"].iloc[0] == 0.1
+
+
 def _structure_scores(lddt_pli: float):
     """Run the real structure aggregation on a synthetic per-compound table.
 
