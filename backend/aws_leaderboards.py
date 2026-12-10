@@ -241,12 +241,17 @@ def _narrow_averaged_results_to_endpoint(
     it came from — letting a single ``primary_metric`` string (e.g. ``"ST-RAE"``) work
     for any endpoint's leaderboard.
 
+    Spaces in Parquet field names are also accepted as underscores: reading a score
+    file written by awswrangler 3.18 returns ``"Log_HLM_CLint_RAE_mean"`` for an
+    endpoint named ``"Log HLM CLint"`` (see issue #50). Score files already written
+    that way can't be corrected retroactively, so both spellings are matched.
+
     Parameters
     ----------
     wide_results : pd.DataFrame
         Single-row wide averaged-results DataFrame.
     endpoint : str
-        The endpoint to select, e.g. "MA" or "ENDPOINT_1".
+        The endpoint to select, e.g. "MA", "ENDPOINT_1" or "Log HLM CLint".
 
     Returns
     -------
@@ -258,6 +263,13 @@ def _narrow_averaged_results_to_endpoint(
     columns = {
         c: c[len(prefix) :] for c in wide_results.columns if c.startswith(prefix)
     }
+    if not columns:
+        sanitized_prefix = f"{endpoint.replace(' ', '_')}_"
+        columns = {
+            c: c[len(sanitized_prefix) :]
+            for c in wide_results.columns
+            if c.startswith(sanitized_prefix)
+        }
     return wide_results[list(columns.keys())].rename(columns=columns)
 
 
